@@ -213,8 +213,11 @@ describe('Editor module', () => {
     it('git log shows commit hashes', () => {
       run('git log')
       const text = termText()
-      expect(text).toContain('ca99037')
-      expect(text).toContain('45a01c1')
+      expect(text).toContain('(HEAD -> main)')
+      expect(text).toContain('QA & Test Automation Team Leader @ BF Games')
+      expect(text).toContain('TypeScript Developer @ BF Games')
+      expect(text).toContain('314 Apps')
+      expect(text).toContain('Electrum')
     })
 
     it('unknown git subcommand shows error', () => {

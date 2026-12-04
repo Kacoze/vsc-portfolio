@@ -11,7 +11,7 @@ test.describe('Editor content — about.md', () => {
   })
 
   test('personal intro sentence is present', async ({ page }) => {
-    await expect(page.locator('.editor-view[data-file="md"]')).toContainText("I've spent 8 years making sure other people's code doesn't break in production")
+    await expect(page.locator('.editor-view[data-file="md"]')).toContainText("10+ years in IT making sure code doesn't break in production")
   })
 
   test('Approach section heading is present', async ({ page }) => {
@@ -20,6 +20,24 @@ test.describe('Editor content — about.md', () => {
 
   test('Approach bullet: People, not just pipelines', async ({ page }) => {
     await expect(page.locator('.editor-view[data-file="md"]')).toContainText('People, not just pipelines')
+  })
+
+  test('Experience lists every employer with dates', async ({ page }) => {
+    const md = page.locator('.editor-view[data-file="md"]')
+    await expect(md).toContainText('## Experience')
+    await expect(md).toContainText('**BF Games** · 2018 – now')
+    await expect(md).toContainText('QA & Test Automation Team Leader (2020 – now)')
+    await expect(md).toContainText('TypeScript Developer (2018 – 2020)')
+    await expect(md).toContainText('**314 Apps** · 2016 – 2017')
+    await expect(md).toContainText('**Electrum** · 2016')
+  })
+
+  test('Approach bullet: AI that removes work', async ({ page }) => {
+    await expect(page.locator('.editor-view[data-file="md"]')).toContainText('AI that removes work')
+  })
+
+  test('side project AVream links to the public repo', async ({ page }) => {
+    await expect(page.locator('.editor-view[data-file="md"] a[href="https://github.com/Kacoze/avream"]')).toBeVisible()
   })
 
   test('Background section is present', async ({ page }) => {
@@ -50,9 +68,14 @@ test.describe('Editor content — package.json', () => {
     expect(text).not.toContain('jenkins --pipeline')
   })
 
-  test('CI includes Jenkins and GitHub Actions', async ({ page }) => {
-    await expect(page.locator('.editor-view[data-file="json"]')).toContainText('Jenkins')
-    await expect(page.locator('.editor-view[data-file="json"]')).toContainText('GitHub Actions')
+  test('CI is GitHub Actions; Jenkins is listed as retired', async ({ page }) => {
+    const json = page.locator('.editor-view[data-file="json"]')
+    await expect(json).toContainText('"ci":        ["GitHub Actions"]')
+    await expect(json).toContainText('"retired":   { "Jenkins": "2018–2026 · RIP" }')
+  })
+
+  test('version follows years in IT', async ({ page }) => {
+    await expect(page.locator('.editor-view[data-file="json"]')).toContainText('"10.0.0"')
   })
 })
 
@@ -121,7 +144,22 @@ test.describe('Editor content — kamil.spec.ts', () => {
     await expect(page.locator('.editor-view[data-file="spec"]')).toContainText("'leadership'")
   })
 
-  test('8 years tenure assertion present', async ({ page }) => {
-    await expect(page.locator('.editor-view[data-file="spec"]')).toContainText('8')
+  test('header shows current facts', async ({ page }) => {
+    const spec = page.locator('.editor-view[data-file="spec"]')
+    await expect(spec).toContainText('QA & Test Automation Lead · BF Games')
+    await expect(spec).toContainText('10+ yrs in IT · BF Games since 2018')
+    await expect(spec).toContainText('Playwright · TypeScript · CI/CD · AI')
+  })
+
+  test('Jenkins is a skipped test', async ({ page }) => {
+    await expect(page.locator('.editor-view[data-file="spec"]')).toContainText("it.skip('Jenkins — 2018–2026, RIP'")
+  })
+
+  test('"see also" links open the files', async ({ page }) => {
+    await page.locator('.editor-view[data-file="spec"] a[data-open-file="md"]').click()
+    await expect(page.locator('.editor-view[data-file="md"]')).toBeVisible()
+    await page.locator('[data-file-tab="spec"]').click()
+    await page.locator('.editor-view[data-file="spec"] a[data-open-file="json"]').click()
+    await expect(page.locator('.editor-view[data-file="json"]')).toBeVisible()
   })
 })

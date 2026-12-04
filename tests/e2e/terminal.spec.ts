@@ -60,8 +60,8 @@ test.describe('Terminal commands — desktop', () => {
 
   test('git log — shows commit hashes', async ({ page }) => {
     await runCmd(page, 'git log')
-    await expect(page.locator('.term-body')).toContainText('ca99037')
-    await expect(page.locator('.term-body')).toContainText('45a01c1')
+    await expect(page.locator('.term-body')).toContainText('QA & Test Automation Team Leader @ BF Games')
+    await expect(page.locator('.term-body')).toContainText('Junior Front-End Developer @ Electrum')
   })
 
   test('git unknown subcommand — shows error', async ({ page }) => {
@@ -155,6 +155,23 @@ test.describe('Terminal — mobile', () => {
 
   test('git log works on mobile', async ({ page }) => {
     await runCmd(page, 'git log')
-    await expect(page.locator('.term-body')).toContainText('ca99037')
+    await expect(page.locator('.term-body')).toContainText('QA & Test Automation Team Leader @ BF Games')
+  })
+})
+
+test.describe('Terminal on load', () => {
+  test('ends at the prompt with the summary visible', async ({ page }) => {
+    await page.goto('/')
+    const summary = page.locator('.term-body .t-line', { hasText: '12 passed' })
+    await expect(summary).toBeInViewport({ timeout: 8000 })
+    await expect(page.locator('.term-input')).toBeInViewport()
+  })
+
+  test('reduced motion: prompt is visible immediately', async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: 'reduce' })
+    const page = await ctx.newPage()
+    await page.goto('/')
+    await expect(page.locator('.term-input')).toBeInViewport()
+    await ctx.close()
   })
 })

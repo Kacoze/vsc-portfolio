@@ -11,6 +11,8 @@ function resolveChromePath(): string {
 }
 
 const CHROME_PATH = resolveChromePath()
+// Debugging ports; override with LH_PORT when 9222/9223 are taken on the machine.
+const BASE_PORT = Number(process.env.LH_PORT ?? 9222)
 
 async function audit(port: number, formFactor: 'desktop' | 'mobile') {
   const browser = await chromium.launch({
@@ -42,10 +44,10 @@ test.describe('Lighthouse 100/100', () => {
   test.setTimeout(120_000)
 
   test('desktop: all categories 100', async () => {
-    await audit(9222, 'desktop')
+    await audit(BASE_PORT, 'desktop')
   })
 
   test('mobile: all categories 100', async () => {
-    await audit(9223, 'mobile')
+    await audit(BASE_PORT + 1, 'mobile')
   })
 })

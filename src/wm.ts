@@ -21,12 +21,16 @@ interface WinState {
 const canvas = document.querySelector<HTMLElement>('.wm-canvas')!
 if (!canvas) throw new Error('No .wm-canvas')
 
+const menubarApp = document.querySelector<HTMLElement>('[data-menubar-app]')
+
 const isMobile = (): boolean => window.innerWidth <= 767
 
 export const state: Record<string, WinState> = {}
 let zTop = 20
 const MIN_W = 480
 const MIN_H = 300
+/** Vertical room kept free for the dock under a maximized window. */
+const DOCK_SPACE = 80
 
 document.querySelectorAll<HTMLElement>('.win[data-win-id]').forEach(win => initWin(win))
 
@@ -78,11 +82,28 @@ export function initWin(win: HTMLElement): void {
   }
 
   bringFront(win, id)
+  // a window that starts minimized must not steal the active state
+  if (state[id].minimized) focusTopmost()
 }
 
 function bringFront(win: HTMLElement, id: string): void {
   win.style.zIndex = String(++zTop)
   if (state[id]) state[id].z = zTop
+  setFocused(id)
+}
+
+/** Marks one window as the active one (coloured traffic lights, name in the menu bar). */
+function setFocused(id: string | null): void {
+  for (const key of Object.keys(state)) state[key].el.classList.toggle('focused', key === id)
+  const name = id ? state[id]?.el.dataset.appName : null
+  if (menubarApp && name) menubarApp.textContent = name
+}
+
+/** After a window goes away, the topmost remaining one becomes active. */
+function focusTopmost(): void {
+  const visible = Object.keys(state).filter(k => !state[k].closed && !state[k].minimized)
+  visible.sort((a, b) => state[b].z - state[a].z)
+  setFocused(visible[0] ?? null)
 }
 
 function startDrag(e: MouseEvent, win: HTMLElement, id: string): void {
@@ -90,7 +111,7 @@ function startDrag(e: MouseEvent, win: HTMLElement, id: string): void {
   bringFront(win, id)
   const ox = e.clientX - win.offsetLeft
   const oy = e.clientY - win.offsetTop
-  const DOCK_H = 90
+  const DOCK_H = DOCK_SPACE
 
   const onMove = (e: MouseEvent): void => {
     const newLeft = Math.max(-(win.offsetWidth - 100), Math.min(e.clientX - ox, canvas.clientWidth - 100))
@@ -184,7 +205,7 @@ function toggleMax(id: string): void {
     win.style.left = '0'
     win.style.top = '0'
     win.style.width = '100%'
-    win.style.height = canvas.clientHeight - 90 + 'px'
+    win.style.height = canvas.clientHeight - DOCK_SPACE + 'px'
     win.classList.add('maximized')
     setTimeout(() => { win.style.transition = '' }, 260)
   }
@@ -203,6 +224,7 @@ function minimizeWin(id: string): void {
   win.style.opacity = '0'
   state[id].minimized = true
   updateDock(id)
+  focusTopmost()
 
   setTimeout(() => {
     win.style.display = 'none'
@@ -221,6 +243,7 @@ function closeWin(id: string): void {
   win.style.transform = 'scale(0.95)'
   state[id].closed = true
   updateDock(id)
+  focusTopmost()
 
   setTimeout(() => {
     win.style.display = 'none'

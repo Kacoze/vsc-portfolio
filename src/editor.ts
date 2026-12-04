@@ -200,25 +200,37 @@ if (actBar && sidebar) {
 
   // Terminal output for run panel
   const PROMPT = '<span class="muted">kamil@local</span> <span class="muted">kamil-portfolio</span> %'
-  function testLine(name: string, time: string) {
-    return `  <span class="pass">✓</span>  ${name.padEnd(22)}${time}   <span class="pass">PASS</span>`
+  function testLine(name: string, time: string | null) {
+    const label = esc(name.padEnd(42))
+    return time
+      ? `  <span class="pass">✓</span>  ${label}${time}`
+      : `  <span class="skip">-</span>  ${label}skipped`
   }
 
   const runOutputs: Record<ScriptName, string[]> = {
     test: [
       `${PROMPT} <span class="cmd">npx playwright test --project=kamil.spec</span>`, '',
-      '  Running 10 tests using 1 worker', '',
-      testLine('experience › 8 yrs at BF Games',    '0.50s'), testLine('experience › frontend &amp; backend',      '0.31s'), '',
-      testLine('leadership › leads QA &amp; automation', '0.28s'), testLine('leadership › CI integration',         '0.24s'), testLine('leadership › coordinates QA',          '0.22s'), '',
-      testLine('expertise › Playwright + TypeScript', '0.35s'), testLine('expertise › Jenkins + GH Actions',      '0.29s'), testLine('expertise › frontend background',       '0.21s'), '',
-      testLine('availability › open for consulting',  '0.19s'), testLine('availability › not full-time',          '0.18s'), '',
-      '  <span class="pass">10 passed</span> (4.1s)',
+      'Running <span class="pass">13 tests</span> using 1 worker', '',
+      testLine('experience › 10+ yrs in IT',               '0.50s'),
+      testLine('experience › BF Games since 2018',         '0.31s'),
+      testLine('experience › frontend & backend',          '0.27s'),
+      testLine('leadership › leads QA & automation team',  '0.28s'),
+      testLine('leadership › designs test strategy',       '0.24s'),
+      testLine('leadership › coordinates QA across teams', '0.22s'),
+      testLine('expertise › Playwright + TypeScript',      '0.35s'),
+      testLine('expertise › CI/CD quality gates',          '0.29s'),
+      testLine('expertise › AI/LLM automations',           '0.33s'),
+      testLine('expertise › frontend background',          '0.21s'),
+      testLine('expertise › Jenkins (2018–2026) · RIP',    null),
+      testLine('availability › open for consulting',       '0.19s'),
+      testLine('availability › not looking for full-time', '0.18s'), '',
+      '  <span class="pass">12 passed</span> · <span class="skip">1 skipped</span> (3.4s)',
     ],
     build: [
       `${PROMPT} <span class="cmd">npm run build</span>`, '',
-      'vite v5.4.0 building for production…', '<span class="pass">✓</span> 1 modules transformed.',
-      'dist/index.html        <span class="pass">72.5 kB</span>', 'dist/index.html.gz     <span class="pass"> 8.9 kB</span>',
-      '<span class="pass">✓</span> built in <span class="pass">0.28s</span>',
+      'vite v6.4.2 building for production…', '<span class="pass">✓</span> 12 modules transformed.',
+      'dist/index.html        <span class="pass">31.2 kB</span>', 'dist/index.html.gz     <span class="pass"> 6.2 kB</span>',
+      '<span class="pass">✓</span> built in <span class="pass">0.09s</span>',
     ],
     lint: [
       `${PROMPT} <span class="cmd">npm run lint</span>`, '',
@@ -309,6 +321,14 @@ if (actBar && sidebar) {
     })
   }
 
+  // Dock → Terminal: bring the editor forward and put the cursor in the prompt
+  document.querySelector<HTMLElement>('.dock-icon[data-dock-action="terminal"]')?.addEventListener('click', () => {
+    document.querySelector<HTMLElement>('.dock-icon[data-win="vscode"]')?.click()
+    switchPtab('terminal')
+    scrollToBottom()
+    focusInput()
+  })
+
   panel?.querySelectorAll<HTMLElement>('.ptab[data-ptab]').forEach(b =>
     b.addEventListener('click', () => switchPtab(b.dataset.ptab!))
   )
@@ -338,7 +358,7 @@ if (actBar && sidebar) {
   function cmdHelp(): void {
     appendLine('<span class="muted">Available commands:</span>')
     appendLine('  <span class="pass">npm</span> test | run build | run lint | run deploy | run contact')
-    appendLine('  <span class="pass">ls</span> [-la]  <span class="pass">cat</span> &lt;file&gt;  <span class="pass">git</span> status|log')
+    appendLine('  <span class="pass">ls</span> [-la]  <span class="pass">cat</span> &lt;file&gt;  <span class="pass">git</span> status|log <span class="muted">(log = career history)</span>')
     appendLine('  <span class="pass">pwd</span>  <span class="pass">whoami</span>  <span class="pass">date</span>  <span class="pass">echo</span>  <span class="pass">clear</span>  <span class="pass">help</span>')
   }
 
@@ -374,9 +394,10 @@ if (actBar && sidebar) {
       return
     }
     if (args[0] === 'log') {
-      appendLine('<span class="num">ca99037</span> feat: activity bar panels')
-      appendLine('<span class="num">45a01c1</span> feat: collapsible src folder')
-      appendLine('<span class="num">7245a16</span> a11y: raise .panel-act contrast')
+      appendLine('<span class="num">f2020ad</span> <span class="pass">(HEAD -> main)</span> lead: QA &amp; Test Automation Team Leader @ BF Games <span class="muted">· 2020–now</span>')
+      appendLine('<span class="num">b2018ee</span> feat: TypeScript Developer @ BF Games <span class="muted">· 2018–2020</span>')
+      appendLine('<span class="num">a2016c4</span> feat: Fullstack JS Developer / Test Automation @ 314 Apps <span class="muted">· 2016–2017</span>')
+      appendLine('<span class="num">e2016a0</span> init: Junior Front-End Developer @ Electrum <span class="muted">· 2016</span>')
       return
     }
     appendLine(`<span style="color:var(--err)">git:</span> '${esc(args[0] ?? '')}' is not a git command.`)
@@ -448,6 +469,15 @@ if (actBar && sidebar) {
     })
   })
 }
+
+// ── In-editor links that open another file ─────────────────────────────
+
+vsc.querySelectorAll<HTMLAnchorElement>('a[data-open-file]').forEach(a =>
+  a.addEventListener('click', e => {
+    e.preventDefault()
+    openFile(a.dataset.openFile as FileKey)
+  })
+)
 
 // ── Terminal panel resize ──────────────────────────────────────────────
 

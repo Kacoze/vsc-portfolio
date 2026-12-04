@@ -72,3 +72,28 @@ test.describe('Mobile navigation', () => {
     await expect(page.locator('.term-body')).toContainText('README.md')
   })
 })
+
+for (const width of [390, 360]) {
+  test.describe(`Mobile header block — ${width}px`, () => {
+    test.use({ viewport: { width, height: 780 } })
+
+    test.beforeEach(async ({ page }) => {
+      await page.goto('/')
+    })
+
+    test('no header row wraps', async ({ page }) => {
+      const rows = page.locator('.editor-view[data-file="spec"] .ln')
+      const heights = await rows.evaluateAll(els => els.slice(0, 12).map(el => el.getBoundingClientRect().height))
+      const single = heights[0]
+      // row 3 holds the enlarged name; every other row must be exactly one line tall
+      heights.forEach((h, i) => { if (i !== 2) expect(h, `row ${i + 1}`).toBeCloseTo(single, 0) })
+    })
+
+    test('page stays at the top after the terminal reveal', async ({ page }) => {
+      await expect(page.locator('.term-input')).toBeVisible()
+      await page.waitForTimeout(3000)
+      expect(await page.evaluate(() => window.scrollY)).toBe(0)
+      expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BODY')
+    })
+  })
+}
