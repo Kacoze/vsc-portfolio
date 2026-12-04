@@ -24,7 +24,7 @@ const fileDefs: Record<FileKey, FileDef> = {
   md:       { title: 'about.md — kamil-portfolio',             name: 'about.md',             ico: 'md', icoClr: '#4B9EE3' },
   json:     { title: 'package.json — kamil-portfolio',         name: 'package.json',         ico: '{}', icoClr: '#F5A623' },
   readme:   { title: 'README.md — kamil-portfolio',            name: 'README.md',            ico: 'md', icoClr: '#4B9EE3' },
-  env:      { title: '.env — kamil-portfolio',                 name: '.env',                 ico: '·',  icoClr: '#B594E4' },
+  env:      { title: '.env — kamil-portfolio',                 name: '.env',                 ico: '⚙\uFE0E', icoClr: '#E8C24A' },
   license:  { title: 'LICENSE — kamil-portfolio',              name: 'LICENSE',              ico: 'md', icoClr: '#B5B5B5' },
 }
 

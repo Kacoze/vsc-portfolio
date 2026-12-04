@@ -106,3 +106,16 @@ Rejected: a rebuild of the concept (the concept is the asset) and a text-only up
 
 - Round 1: test count corrected to 12 + 1 skipped; header rows re-measured against the real phone width (≤ 42 chars, minimap hidden); sidebar hint replaced because phones have no sidebar; deploy path made explicit.
 - Round 2: checked against the code — `cat`/search keep working with plain `.ln` rows; inline height from the resize handle still overrides the new `clamp`; the old test `8 years tenure assertion` is replaced, not kept.
+
+## Addendum — macOS shell (requested during the work)
+
+- Menu bar: active app name follows window focus, static menus, status icons, live clock.
+- Dock: redrawn squircle icons (Code, Postman, GitHub Actions, Terminal | GitHub, LinkedIn), magnification, running dots. Terminal puts the cursor in the prompt; the two links open the profiles.
+- Windows: rounded corners also when maximized, traffic lights with hover glyphs, grey lights on background windows.
+- Wallpaper: CSS gradients instead of a hotlinked photo — the page now makes no third-party request (pinned by a test).
+- Explorer and activity bar icons redrawn.
+
+## Build review log
+
+- Round 1 (screenshots): minimized windows stole the active state; terminal prompt had lost its spaces; result columns were not aligned; laptop viewport still cut the header; dock icons overlapped when magnified. All fixed.
+- Round 2 (diff, facts, links, phones): prompt wrapped at 360 px; panel tabs wrapped on phones; result rows wrapped on phones. All fixed. Links return 200, JSON-LD parses, Lighthouse 100/100 on both form factors.
