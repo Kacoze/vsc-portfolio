@@ -55,8 +55,12 @@ function extractCritical(css: string): string {
     /\.wm-canvas\{[^}]+\}/,
     /\.dock\{[^}]+\}/,
   ]
+  // The menu bar and the dock icons are in the first paint: without their rules the
+  // unsized SVGs render at full width until the stylesheet arrives (layout shift).
+  const shell = (css.match(/\.(?:menubar|mb-[a-z]+|dock-icon)(?:,\.mb-[a-z]+| svg)?\{[^}]+\}/g) ?? []).join('')
   const desktop = '.desktop{position:relative;height:100vh;overflow:hidden;background:var(--bg-page)}'
-  return keep.map(re => css.match(re)?.[0] ?? '').join('') + desktop
+  const phone = '@media(max-width:767px){.dock,.menubar{display:none}.wm-canvas{position:static}}'
+  return keep.map(re => css.match(re)?.[0] ?? '').join('') + shell + desktop + phone
 }
 
 export default defineConfig({
