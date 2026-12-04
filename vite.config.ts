@@ -54,6 +54,7 @@ function extractCritical(css: string): string {
     /body::before\{[^}]+\}/,
     /\.wm-canvas\{[^}]+\}/,
     /\.dock\{[^}]+\}/,
+    /\.skip-link\{[^}]+\}/,
   ]
   // The menu bar and the dock icons are in the first paint: without their rules the
   // unsized SVGs render at full width until the stylesheet arrives (layout shift).

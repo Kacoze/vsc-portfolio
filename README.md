@@ -18,7 +18,7 @@ The site simulates a macOS desktop with VS Code open: a menu bar and dock, a win
 - Draggable, resizable windows with minimize / maximize / close
 - Multi-file editor with syntax highlighting, breakpoints, and a context menu
 - Terminal with a custom command set (`help`, `ls`, `cat`, `npm test`, …) — `git log` prints the career history
-- macOS shell: menu bar with a live clock and the active app's name, dock with magnification and running indicators
+- macOS shell: a working menu bar (File, Edit, View, Go, Run, Terminal, Window, Help — every item drives a real control, with keyboard navigation), live clock, dock with magnification and running indicators
 - Postman-style contact form with tab switching and auth type cycling
 - GitHub Actions panel — CI jobs, re-run animation, diff popups on commit hashes
 - Branch switcher, encoding and line-ending cycling in the status bar
@@ -63,6 +63,7 @@ tests/
     dock.spec.ts        — dock icons and animations
     mobile.spec.ts      — mobile layout, header block at 390 and 360 px
     macos.spec.ts       — menu bar, dock, window focus, no third-party requests
+    menubar.spec.ts     — menus: open/close, keyboard, every kind of action
     consistency.spec.ts — the same facts agree everywhere they are shown
     lighthouse.spec.ts  — 100/100 Lighthouse (desktop + mobile)
   unit/

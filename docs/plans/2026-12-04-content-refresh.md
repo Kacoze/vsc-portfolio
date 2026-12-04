@@ -119,3 +119,14 @@ Rejected: a rebuild of the concept (the concept is the asset) and a text-only up
 
 - Round 1 (screenshots): minimized windows stole the active state; terminal prompt had lost its spaces; result columns were not aligned; laptop viewport still cut the header; dock icons overlapped when magnified. All fixed.
 - Round 2 (diff, facts, links, phones): prompt wrapped at 360 px; panel tabs wrapped on phones; result rows wrapped on phones. All fixed. Links return 200, JSON-LD parses, Lighthouse 100/100 on both form factors.
+
+## Addendum 2 — working menu bar (requested after the first deploy)
+
+- `src/menubar.ts`: menus are declared as data; each item clicks a control that already exists (sidebar entry, activity-bar button, dock icon, traffic light, terminal input), so the bar cannot drift from the rest of the UI.
+- Behaviour: click to open, hover to switch while open, click-away and Escape to close, arrow keys to move, window items disabled when no window is open, drop-down clamped to the viewport.
+- Not done on purpose: real ⌘-shortcuts (they would fight the browser's own).
+
+## Post-deploy findings
+
+- CI: `ubuntu-latest` became 26.04 and the pinned Playwright cannot install Chromium there → runners pinned to `ubuntu-24.04`.
+- Lighthouse performance 76 on CI: the new menu bar and dock were missing from the critical CSS (CLS 0.79). Rules added; CLS back to 0. The local Lighthouse spec did not catch it — measure with the `lighthouse` CLI when changing first-paint markup.

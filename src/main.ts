@@ -1,6 +1,7 @@
 import './style.css'
 import './wm'
 import './editor'
+import './menubar'
 
 function loadDeferred(): void {
   import('./reveal')
